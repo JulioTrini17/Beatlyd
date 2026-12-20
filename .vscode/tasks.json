@@ -4,8 +4,8 @@
     {
       "id": "releaseTag",
       "type": "promptString",
-      "description": "Etiqueta estable del release (por ejemplo v1.0.1)",
-      "default": "v1.0.1"
+      "description": "Etiqueta estable del release (por ejemplo v1.0.2)",
+      "default": "v1.0.2"
     }
   ],
   "tasks": [

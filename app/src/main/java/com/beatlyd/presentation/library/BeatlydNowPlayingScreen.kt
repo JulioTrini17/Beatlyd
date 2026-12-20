@@ -239,12 +239,12 @@ fun BeatlydNowPlayingScreen(
                         },
                         modifier = Modifier.fillMaxSize(),
                     )
-                    PlayerThemeStyle.SPOTIFY_CANVAS -> MaterialYouNowPlayingLayout(
+                    PlayerThemeStyle.SPOTIFY_CANVAS -> SpotifyCanvasLayout(
                         state = effectiveState,
                         palette = palette,
                         actions = enrichedActions,
+                        lyricsActive = lyricsActive,
                         onToggleLyrics = { lyricsActive = !lyricsActive },
-                        scrollState = mainScrollState,
                         canvasActive = canvasActive,
                         onEnterCanvasFullscreen = enterCanvasFullscreen,
                         modifier = Modifier.fillMaxSize(),

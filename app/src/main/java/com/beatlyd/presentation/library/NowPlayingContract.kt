@@ -63,6 +63,7 @@ data class AlbumPalette(
     val vibrantAccent: Color,
     val warmSurface: Color,
     val onSurfaceContent: Color,
+    val supportingAccent: Color = vibrantAccent,
 ) {
     companion object {
         val Fallback = AlbumPalette(
@@ -70,6 +71,7 @@ data class AlbumPalette(
             vibrantAccent = Color(0xFF6257E8),
             warmSurface = Color(0xFF26211B),
             onSurfaceContent = Color.White,
+            supportingAccent = Color(0xFF4C88C7),
         )
     }
 }

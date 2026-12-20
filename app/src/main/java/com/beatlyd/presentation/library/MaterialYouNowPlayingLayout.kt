@@ -173,21 +173,23 @@ internal fun MaterialYouNowPlayingLayout(
             lerp(colorScheme.surfaceContainerHigh, palette.vibrantAccent, 0.22f)
         }
     }
-    val standardBgMid = remember(palette.dominantDark, colorScheme.surface, isDarkTheme) {
+    val standardBgMid = remember(palette.dominantDark, palette.supportingAccent, colorScheme.surface, isDarkTheme) {
         if (isDarkTheme) {
-            lerp(colorScheme.surface, palette.dominantDark, 0.45f)
+            lerp(palette.dominantDark, palette.supportingAccent, 0.32f)
         } else {
-            lerp(colorScheme.surface, palette.vibrantAccent, 0.08f)
+            lerp(colorScheme.surface, palette.supportingAccent, 0.16f)
         }
     }
-    val standardBgBottom = colorScheme.surfaceContainerLowest
+    val standardBgBottom = if (isDarkTheme) lerp(colorScheme.surfaceContainerLowest, palette.supportingAccent, 0.16f) else colorScheme.surfaceContainerLowest
 
     val foregroundInk = if (canvasActive) Color.White else if (isDarkTheme) palette.onSurfaceContent else colorScheme.onSurface
     val secondaryInk = if (canvasActive) Color.White.copy(alpha = 0.78f) else foregroundInk.copy(alpha = 0.76f)
     val activeAccent = if (canvasActive) {
         lerp(colorScheme.primaryContainer, palette.vibrantAccent, 0.35f)
     } else {
-        if (palette.dominantDark.luminance() < 0.5f) palette.onSurfaceContent else palette.dominantDark
+        lerp(palette.dominantDark, palette.vibrantAccent, 0.72f).let { brighter ->
+            if (brighter.luminance() < 0.20f) lerp(brighter, Color.White, 0.22f) else brighter
+        }
     }
     val playContainerColor = activeAccent
     val playContentColor = if (playContainerColor.luminance() > 0.5f) Color.Black else Color.White
@@ -220,9 +222,10 @@ internal fun MaterialYouNowPlayingLayout(
                     Modifier.fillMaxSize().background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                standardBgTop.copy(alpha = 0.78f),
-                                standardBgMid.copy(alpha = 0.82f),
-                                standardBgBottom.copy(alpha = 0.90f),
+                                standardBgTop.copy(alpha = 0.82f),
+                                standardBgMid.copy(alpha = 0.88f),
+                                palette.warmSurface.copy(alpha = 0.88f),
+                                standardBgBottom.copy(alpha = 0.94f),
                             ),
                         ),
                     ),
@@ -388,7 +391,8 @@ internal fun MaterialYouNowPlayingLayout(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .statusBarsPadding(),
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
             ) {
                 // First viewport holds the full Now Playing controls cleanly; scrolling down reveals
                 // the full Material You Accompanist Lyrics preview card right below.
@@ -396,7 +400,7 @@ internal fun MaterialYouNowPlayingLayout(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 22.dp)
-                        .heightIn(min = (viewportHeight - 128.dp).coerceAtLeast(500.dp)),
+                        .heightIn(min = (viewportHeight - 158.dp).coerceAtLeast(480.dp)),
                     verticalArrangement = Arrangement.SpaceBetween,
                 ) {
                     NowPlayingHeader(
@@ -433,7 +437,7 @@ internal fun MaterialYouNowPlayingLayout(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .offset(y = (-18).dp)
+                                .offset(y = (-28).dp)
                                 .padding(vertical = 6.dp),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -494,7 +498,7 @@ internal fun MaterialYouNowPlayingLayout(
                     onToggleLyrics = onToggleLyrics,
                     ink = foregroundInk,
                     accent = activeAccent,
-                    container = if (canvasActive) Color.Black.copy(alpha = .58f) else lerp(standardBgBottom, palette.vibrantAccent, .24f),
+                    container = if (canvasActive) Color.Black.copy(alpha = .58f) else lerp(standardBgBottom, palette.supportingAccent, .34f),
                 )
 
                 Spacer(Modifier.height(14.dp))
@@ -703,7 +707,6 @@ private fun MaterialYouBottomDock(
                 IconButton(onClick = actions.onCycleRepeat, modifier = Modifier.weight(1f).height(56.dp)) { Icon(if (state.repeatMode == RepeatMode.ONE) Icons.Outlined.RepeatOne else Icons.Outlined.Repeat, "Repetir", tint = if (state.repeatMode != RepeatMode.OFF) accent else ink.copy(alpha = .72f), modifier = Modifier.size(26.dp)) }
                 IconButton(onClick = actions.onMore, modifier = Modifier.weight(1f).height(56.dp)) { Icon(Icons.Outlined.MoreVert, "Más opciones", tint = ink, modifier = Modifier.size(26.dp)) }
             }
-            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
     }
 }
@@ -731,11 +734,13 @@ private fun MaterialYouTransportRow(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SkipGestureButton(enabled = state.hasPrevious, onClick = actions.onPrevious, onLongClick = { actions.onSeek((state.positionMs - 8_000L).coerceAtLeast(0L)) }, modifier = Modifier.size(56.dp).clip(CircleShape).background(secondaryInk.copy(alpha = .14f))) {
+        val inverseTone = complementaryTone(activeAccent)
+        val inverseInk = if (inverseTone.luminance() > 0.48f) Color.Black else Color.White
+        SkipGestureButton(enabled = state.hasPrevious, onClick = actions.onPrevious, onLongClick = { actions.onSeek((state.positionMs - 8_000L).coerceAtLeast(0L)) }, modifier = Modifier.size(56.dp).clip(CircleShape).background(inverseTone)) {
             Icon(
                 imageVector = Icons.Outlined.SkipPrevious,
                 contentDescription = "Anterior",
-                tint = if (state.hasPrevious) primaryInk else secondaryInk.copy(alpha = 0.45f),
+                tint = if (state.hasPrevious) inverseInk else inverseInk.copy(alpha = 0.45f),
                 modifier = Modifier.size(34.dp),
             )
         }
@@ -767,11 +772,11 @@ private fun MaterialYouTransportRow(
             }
         }
 
-        SkipGestureButton(enabled = state.hasNext, onClick = actions.onNext, onLongClick = { actions.onSeek((state.positionMs + 8_000L).coerceAtMost(state.durationMs)) }, modifier = Modifier.size(56.dp).clip(CircleShape).background(secondaryInk.copy(alpha = .14f))) {
+        SkipGestureButton(enabled = state.hasNext, onClick = actions.onNext, onLongClick = { actions.onSeek((state.positionMs + 8_000L).coerceAtMost(state.durationMs)) }, modifier = Modifier.size(56.dp).clip(CircleShape).background(inverseTone)) {
             Icon(
                 imageVector = Icons.Outlined.SkipNext,
                 contentDescription = "Siguiente",
-                tint = if (state.hasNext) primaryInk else secondaryInk.copy(alpha = 0.45f),
+                tint = if (state.hasNext) inverseInk else inverseInk.copy(alpha = 0.45f),
                 modifier = Modifier.size(34.dp),
             )
         }
@@ -782,4 +787,15 @@ private fun MaterialYouTransportRow(
 private fun formatPlaybackTime(positionMs: Long): String {
     val total = (positionMs.coerceAtLeast(0L) / 1_000L).toInt()
     return "%d:%02d".format(total / 60, total % 60)
+}
+
+private fun complementaryTone(color: Color): Color {
+    val hsv = FloatArray(3)
+    android.graphics.Color.RGBToHSV(
+        (color.red * 255).toInt(), (color.green * 255).toInt(), (color.blue * 255).toInt(), hsv,
+    )
+    hsv[0] = (hsv[0] + 180f) % 360f
+    hsv[1] = (hsv[1] * 0.72f + 0.18f).coerceIn(0.28f, 0.82f)
+    hsv[2] = 0.28f
+    return Color(android.graphics.Color.HSVToColor(hsv))
 }

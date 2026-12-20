@@ -59,21 +59,27 @@ object DynamicAlbumColorExtractor {
             cache[cacheKey] = AlbumPalette.Fallback
             return AlbumPalette.Fallback
         }
-        val dominant = (palette.darkVibrantSwatch ?: palette.vibrantSwatch ?: palette.dominantSwatch)
-            ?.let { Color(it.rgb) } ?: AlbumPalette.Fallback.dominantDark
         val swatches = palette.swatches
-        val vibrant = swatches.maxByOrNull { swatch ->
+        val colorfulSwatches = swatches.filter { it.hsl[1] >= 0.20f && it.hsl[2] in 0.10f..0.92f }
+        val rankedSwatches = (colorfulSwatches.ifEmpty { swatches }).sortedByDescending { swatch ->
             val hsl = swatch.hsl
             val vividness = hsl[1].coerceIn(0f, 1f)
-            val midLightness = (1f - kotlin.math.abs(hsl[2] - 0.52f) * 1.5f).coerceIn(0f, 1f)
-            val population = kotlin.math.ln1p(swatch.population.toFloat()) / 10f
-            vividness * 0.58f + midLightness * 0.27f + population * 0.15f
-        } ?: palette.vibrantSwatch ?: palette.dominantSwatch
+            val midLightness = (1f - kotlin.math.abs(hsl[2] - 0.50f) * 1.35f).coerceIn(0f, 1f)
+            val population = kotlin.math.ln1p(swatch.population.toFloat()) / 12f
+            vividness * 0.52f + midLightness * 0.28f + population * 0.20f
+        }
+        val vibrant = rankedSwatches.firstOrNull() ?: palette.vibrantSwatch ?: palette.dominantSwatch
         val vibrantAccent = vibrant?.let { Color(it.rgb) } ?: AlbumPalette.Fallback.vibrantAccent
-        val warm = palette.lightMutedSwatch
-            ?: palette.darkMutedSwatch
-            ?: palette.dominantSwatch
-        val warmSurface = warm?.let { darken(Color(it.rgb), 0.55f) } ?: darken(dominant, 0.55f)
+        val secondSwatch = rankedSwatches.firstOrNull { candidate ->
+            val firstHue = vibrant?.hsl?.get(0) ?: 0f
+            val hueDelta = kotlin.math.abs(candidate.hsl[0] - firstHue).let { minOf(it, 360f - it) }
+            hueDelta >= 24f && candidate.rgb != vibrant?.rgb
+        } ?: rankedSwatches.firstOrNull { it.rgb != vibrant?.rgb }
+        val supportingAccent = secondSwatch?.let { Color(it.rgb) } ?:
+            palette.lightMutedSwatch?.let { Color(it.rgb) } ?: AlbumPalette.Fallback.supportingAccent
+        val dominant = (palette.dominantSwatch ?: vibrant)?.let { Color(it.rgb) }
+            ?: AlbumPalette.Fallback.dominantDark
+        val warmSurface = darken(supportingAccent, 0.58f)
         val dominantDark = darken(dominant, 0.42f)
         val onSurface = if (contrastRatio(dominantDark, Color.White) >= 4.5f) Color.White else Color(0xFF101014)
 
@@ -82,6 +88,7 @@ object DynamicAlbumColorExtractor {
             vibrantAccent = vibrantAccent,
             warmSurface = warmSurface,
             onSurfaceContent = onSurface,
+            supportingAccent = supportingAccent,
         )
         trimCache(cacheKey, result)
         return result
@@ -152,5 +159,6 @@ fun rememberAnimatedAlbumPalette(
     val vibrantAccent by animateColorAsState(target.vibrantAccent, tween(600), label = "albumVibrantAccent")
     val warmSurface by animateColorAsState(target.warmSurface, tween(600), label = "albumWarmSurface")
     val onSurfaceContent by animateColorAsState(target.onSurfaceContent, tween(600), label = "albumOnSurface")
-    return AlbumPalette(dominantDark, vibrantAccent, warmSurface, onSurfaceContent)
+    val supportingAccent by animateColorAsState(target.supportingAccent, tween(600), label = "albumSupportingAccent")
+    return AlbumPalette(dominantDark, vibrantAccent, warmSurface, onSurfaceContent, supportingAccent)
 }

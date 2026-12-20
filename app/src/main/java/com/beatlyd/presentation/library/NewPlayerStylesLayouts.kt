@@ -190,11 +190,11 @@ internal fun SpotifyCanvasLayout(
                         .fillMaxHeight()
                         .verticalScroll(rememberScrollState())
                         .statusBarsPadding()
-                        .padding(end = 24.dp, top = 8.dp, bottom = 16.dp),
+                        .padding(end = 24.dp, top = 4.dp, bottom = 42.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     SpotifyHeader(state = state, actions = actions, ink = ink)
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(2.dp))
                     SpotifyMetadataRow(state = state, actions = actions, ink = ink, accent = accent)
                     MinimalScrubber(
                         positionMs = state.positionMs,
@@ -209,7 +209,6 @@ internal fun SpotifyCanvasLayout(
                     )
                     SpotifyTransportRow(state = state, actions = actions, accent = accent, ink = ink)
                     if (state.showVolumeSlider) SystemVolumeSlider(accent = ink, contentColor = ink)
-                    SpotifyLyricsQuickCard(state, ink, onToggleLyrics)
                 }
             }
         } else {
@@ -218,23 +217,23 @@ internal fun SpotifyCanvasLayout(
                     .fillMaxSize()
                     .statusBarsPadding()
                     .padding(horizontal = 24.dp)
-                    .offset(y = (-16).dp),
+                    .offset(y = (-24).dp),
             ) {
                 SpotifyHeader(state = state, actions = actions, ink = ink)
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(4.dp))
                 if (canvasActive) {
                     val tapSource = remember { MutableInteractionSource() }
                     Spacer(
                         Modifier
                             .fillMaxWidth()
-                            .weight(0.96f)
+                            .weight(0.82f)
                             .clickable(interactionSource = tapSource, indication = null, onClick = onEnterCanvasFullscreen),
                     )
                 } else {
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .weight(0.96f),
+                            .weight(0.82f),
                         contentAlignment = Alignment.Center,
                     ) {
                         val sizeFraction = state.coverSizePercent.coerceIn(62, 100) / 100f
@@ -253,8 +252,8 @@ internal fun SpotifyCanvasLayout(
                         )
                     }
                 }
-                Spacer(Modifier.weight(0.04f))
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.weight(0.01f))
+                Spacer(Modifier.height(4.dp))
                 SpotifyMetadataRow(state = state, actions = actions, ink = ink, accent = accent)
                 Spacer(Modifier.height(4.dp))
                 MinimalScrubber(
@@ -270,27 +269,8 @@ internal fun SpotifyCanvasLayout(
                 )
                 SpotifyTransportRow(state = state, actions = actions, accent = accent, ink = ink)
                 if (state.showVolumeSlider) SystemVolumeSlider(accent = ink, contentColor = ink)
-                SpotifyLyricsQuickCard(state, ink, onToggleLyrics)
-                Spacer(Modifier.navigationBarsPadding())
+                Spacer(Modifier.height(32.dp).navigationBarsPadding())
             }
-        }
-    }
-}
-
-@Composable
-private fun SpotifyLyricsQuickCard(state: BeatlydNowPlayingUiState, ink: Color, onOpenLyrics: () -> Unit) {
-    if (state.lyricsText.orEmpty().isBlank()) return
-    Surface(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenLyrics),
-        shape = RoundedCornerShape(14.dp),
-        color = ink.copy(alpha = .10f),
-        contentColor = ink,
-    ) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.FormatQuote, contentDescription = "Letras", tint = ink)
-            Spacer(Modifier.width(8.dp))
-            Text("Letras", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 1)
-            Text("Expandir", style = MaterialTheme.typography.labelMedium, color = ink.copy(alpha = .75f))
         }
     }
 }

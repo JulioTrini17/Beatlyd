@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## [1.0.2] — Ajustes de Material You y Spotify Canvas
+
+- Material You: paleta de portada con más tonos vivos y complementarios, controles anterior/siguiente en contraste y progreso ondulado fino.
+- Material You: portada y controles elevados, con espacio seguro para el dock y la navegación del sistema.
+- Spotify Canvas: ahora usa su diseño propio, con controles más arriba y sin la tarjeta inferior redundante.
+- Spotify Canvas: flecha superior para colapsar el reproductor.
+
 ## [1.0.1] — Ajustes del reproductor y navegación
 
 - Material You: dock inferior de mayor tamaño que se extiende detrás del área de navegación, controles principales más grandes, botón de reproducción que cambia de forma al reproducir o pausar y barra de progreso más delgada.
