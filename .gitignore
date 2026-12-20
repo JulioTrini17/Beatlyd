@@ -1,0 +1,29 @@
+# Build
+.gradle/
+**/build/
+work/
+outputs/
+app/release/
+*.apk
+*.aab
+*.log
+build_output*.txt
+beatlyd-window.xml
+beatlyd-*.png
+cast-contact.jpg
+
+# IDE
+.idea/
+*.iml
+local.properties
+
+# Secrets / Keys
+*.jks
+*.keystore
+keystore.properties
+lastfm_api_key.txt
+*.properties.local
+
+# OS
+.DS_Store
+Thumbs.db

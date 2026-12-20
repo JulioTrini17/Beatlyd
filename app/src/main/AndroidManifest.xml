@@ -1,0 +1,112 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-sdk tools:overrideLibrary="com.mocharealm.accompanist.lyrics.ui,com.mocharealm.gaze.capsule" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <application
+        android:name=".BeatlydApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="Beatlyd"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Beatlyd">
+        <service android:name=".backup.BackupJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true" />
+        <receiver android:name="androidx.mediarouter.media.MediaTransferReceiver" android:exported="true" />
+        <meta-data
+            android:name="com.google.android.gms.cast.OPTIONS_PROVIDER_CLASS_NAME"
+            android:value="com.beatlyd.playback.BeatlydCastOptionsProvider" />
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
+            android:launchMode="singleTop"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".playback.ExternalAudioPlayerActivity"
+            android:exported="true"
+            android:label="Beatlyd · Reproductor de archivos"
+            android:theme="@style/Theme.Beatlyd.ExternalAudio">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".widgets.WidgetConfigurationActivity" android:exported="true" android:label="Configurar widget Beatlyd">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
+        <service
+            android:name=".playback.BeatlydPlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+        <receiver android:name=".widgets.BeatlydPixelSmallReceiver" android:exported="true" android:label="Beatlyd · Pixel cuadrado 2×2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/beatlyd_widget_pixel_small_info" />
+        </receiver>
+        <receiver android:name=".widgets.BeatlydPixelBarReceiver" android:exported="true" android:label="Beatlyd · Pixel barra 3×2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/beatlyd_widget_pixel_bar_info" />
+        </receiver>
+        <receiver android:name=".widgets.BeatlydPixelWideReceiver" android:exported="true" android:label="Beatlyd · Pixel amplio 4×2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/beatlyd_widget_pixel_wide_info" />
+        </receiver>
+        <receiver android:name=".widgets.BeatlydCardWidgetReceiver" android:exported="true" android:label="Beatlyd · Card 3×1">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/beatlyd_widget_card_info" />
+        </receiver>
+        <receiver android:name=".widgets.BeatlydMd5WidgetReceiver" android:exported="true" android:label="Beatlyd · MD5 2×2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/beatlyd_widget_md5_info" />
+        </receiver>
+        <receiver android:name=".widgets.BeatlydTextWidgetReceiver" android:exported="true" android:label="Beatlyd · Texto 2×2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/beatlyd_widget_text_info" />
+        </receiver>
+        <receiver android:name=".widgets.BeatlydTextImageWidgetReceiver" android:exported="true" android:label="Beatlyd · Texto e imagen 2×2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/beatlyd_widget_text_image_info" />
+        </receiver>
+        <receiver android:name=".widgets.BeatlydWidgetReceiver" android:exported="true" android:label="Beatlyd · MD2 3×2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/beatlyd_widget_md2_info" />
+        </receiver>
+        <receiver android:name=".widgets.BeatlydMd4WidgetReceiver" android:exported="true" android:label="Beatlyd · MD4 3×2">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/beatlyd_widget_md4_info" />
+        </receiver>
+        <receiver android:name=".widgets.BeatlydMd3WidgetReceiver" android:exported="true" android:label="Beatlyd · MD3 2×3">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/beatlyd_widget_md3_info" />
+        </receiver>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/share_file_paths" />
+        </provider>
+    </application>
+</manifest>

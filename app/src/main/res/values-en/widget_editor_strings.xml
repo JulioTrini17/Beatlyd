@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_editor_title">Beatlyd widget</string>
+    <string name="widget_editor_subtitle">Customize this widget</string>
+    <string name="widget_editor_style">Style</string>
+    <string name="widget_theme_dynamic">Material You</string>
+    <string name="widget_theme_classic">Classic dark</string>
+    <string name="widget_theme_light">Classic light</string>
+    <string name="widget_theme_custom">Custom color</string>
+    <string name="widget_theme_transparent">Transparent</string>
+    <string name="widget_theme_cover">Track artwork</string>
+    <string name="widget_show_art">Show artwork</string>
+    <string name="widget_show_controls">Show controls</string>
+    <string name="widget_save">Save</string>
+    <string name="widget_accent">Accent color</string>
+    <string name="widget_red">Red</string>
+    <string name="widget_green">Green</string>
+    <string name="widget_blue">Blue</string>
+</resources>

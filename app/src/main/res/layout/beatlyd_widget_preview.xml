@@ -1,0 +1,49 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="7dp"
+    android:background="@drawable/widget_surface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:padding="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_launcher"
+                android:scaleType="centerCrop"
+                android:contentDescription="Carátula" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingStart="10dp">
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Ahora suena" android:textColor="#FFF4F3F8" android:textStyle="bold" android:textSize="15sp" android:maxLines="1" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Artista · Beatlyd" android:textColor="#FFB9C0C9" android:textSize="12sp" android:maxLines="1" />
+            </LinearLayout>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="‹   ▶   ›" android:textColor="#FFE6EAF0" android:textSize="17sp" android:paddingStart="6dp" />
+        </LinearLayout>
+
+        <ProgressBar android:layout_width="match_parent" android:layout_height="3dp"
+            android:layout_marginTop="12dp" android:indeterminate="false" android:max="100"
+            android:progress="42" style="?android:attr/progressBarStyleHorizontal" android:progressTint="#FF80CBC4"
+            android:progressBackgroundTint="#FF46515D" />
+    </LinearLayout>
+</FrameLayout>

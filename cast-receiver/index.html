@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beatlyd</title>
+  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body { background: #10151f; color: #f2f5ff; font-family: Arial, sans-serif; }
+    .backdrop { position: absolute; inset: -6%; background-size: cover; background-position: center; filter: blur(44px) brightness(.24); opacity: 0; transition: opacity .5s; }
+    .backdrop.visible { opacity: 1; }
+    main { position: absolute; inset: 10%; display: grid; grid-template-columns: 1fr 44%; gap: 6%; align-items: center; }
+    .details { min-width: 0; }
+    .brand { color: #b9d2ff; font-weight: 700; font-size: 2.6vw; letter-spacing: .02em; margin-bottom: 7vh; }
+    .album { color: #b6c4db; font-size: 1.5vw; text-transform: uppercase; letter-spacing: .08em; }
+    h1 { font-size: clamp(28px, 4vw, 100px); line-height: 1.08; margin: .35em 0; overflow-wrap: anywhere; }
+    .artist { color: #c4cde0; font-size: 2vw; }
+    .cover { width: 100%; aspect-ratio: 1; border-radius: 1.5vw; object-fit: cover; background: #252d3e; box-shadow: 0 1.5vw 4vw #0008; }
+    .placeholder { display: grid; place-items: center; color: #b9d2ff; font-size: 8vw; }
+    [hidden] { display: none !important; }
+    .media { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div id="backdrop" class="backdrop"></div>
+  <video class="castMediaElement media" playsinline></video>
+  <main>
+    <section class="details">
+      <div class="brand">Beatlyd</div>
+      <div id="album" class="album"></div>
+      <h1 id="title">Listo para reproducir</h1>
+      <div id="artist" class="artist"></div>
+    </section>
+    <div id="placeholder" class="cover placeholder" aria-hidden="true">♫</div>
+    <img id="cover" class="cover" alt="" hidden>
+  </main>
+  <script>
+    const context = cast.framework.CastReceiverContext.getInstance();
+    const data = new cast.framework.ui.PlayerData();
+    const binder = new cast.framework.ui.PlayerDataBinder(data);
+    const cover = document.getElementById('cover');
+    const backdrop = document.getElementById('backdrop');
+    const placeholder = document.getElementById('placeholder');
+    let lastImage = '';
+    function render() {
+      const metadata = data.metadata || {};
+      document.getElementById('title').textContent = metadata.title || data.title || 'Listo para reproducir';
+      document.getElementById('artist').textContent = metadata.artist || metadata.albumArtist || '';
+      document.getElementById('album').textContent = metadata.albumName || '';
+      const image = (metadata.images && metadata.images[0] && metadata.images[0].url) || data.thumbnailUrl || '';
+      if (image === lastImage) return;
+      lastImage = image;
+      cover.hidden = true;
+      placeholder.hidden = false;
+      backdrop.classList.remove('visible');
+      if (!image) { cover.removeAttribute('src'); return; }
+      cover.onload = () => {
+        if (lastImage !== image) return;
+        cover.hidden = false;
+        placeholder.hidden = true;
+        backdrop.style.backgroundImage = 'url(' + JSON.stringify(image) + ')';
+        backdrop.classList.add('visible');
+      };
+      cover.onerror = () => { cover.hidden = true; placeholder.hidden = false; };
+      cover.src = image;
+    }
+    binder.addEventListener(cast.framework.ui.PlayerDataEventType.ANY_CHANGE, render);
+    render();
+    context.start({ uiConfig: { touchScreenOptimizedApp: true } });
+  </script>
+</body>
+</html>

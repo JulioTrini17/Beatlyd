@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "releaseTag",
+      "type": "promptString",
+      "description": "Etiqueta estable del release (por ejemplo v1.0.1)",
+      "default": "v1.0.0"
+    }
+  ],
+  "tasks": [
+    {
+      "label": "Beatlyd: Crear borrador de release",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\scripts\\create-release-draft.ps1", "-Tag", "${input:releaseTag}"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Beatlyd: Publicar release aprobado",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\scripts\\publish-release.ps1", "-Tag", "${input:releaseTag}"],
+      "problemMatcher": []
+    }
+  ]
+}

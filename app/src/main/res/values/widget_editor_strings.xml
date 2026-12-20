@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_editor_title">Widget Beatlyd</string>
+    <string name="widget_editor_subtitle">Personaliza este widget</string>
+    <string name="widget_editor_style">Estilo</string>
+    <string name="widget_theme_dynamic">Material You</string>
+    <string name="widget_theme_classic">Oscuro cl&#225;sico</string>
+    <string name="widget_theme_light">Claro cl&#225;sico</string>
+    <string name="widget_theme_custom">Color personalizado</string>
+    <string name="widget_theme_transparent">Transparente</string>
+    <string name="widget_theme_cover">Portada de la canci&#243;n</string>
+    <string name="widget_show_art">Mostrar car&#225;tula</string>
+    <string name="widget_show_controls">Mostrar controles</string>
+    <string name="widget_save">Guardar</string>
+    <string name="widget_accent">Color de acento</string>
+    <string name="widget_red">Rojo</string>
+    <string name="widget_green">Verde</string>
+    <string name="widget_blue">Azul</string>
+</resources>

@@ -1,0 +1,10 @@
+Beatlyd includes io.put:media3-ffmpeg-decoder:1.11.1+2.
+
+The Media3 decoder and JNI wrapper are Apache-2.0. Bundled FFmpeg components are
+LGPL-2.1-or-later. The dependency's original notices are retained in the APK at
+META-INF/media3-ffmpeg-decoder/.
+
+Matching FFmpeg source archive and rebuild instructions:
+https://github.com/putdotio/media3-ffmpeg-decoder
+Use the ffmpeg-source archive for version 1.11.1+2 corresponding to the shipped AAR.
+LGPL-2.1 text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html

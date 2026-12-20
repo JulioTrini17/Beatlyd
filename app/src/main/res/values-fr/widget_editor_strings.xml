@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_editor_title">Widget Beatlyd</string>
+    <string name="widget_editor_subtitle">Personnaliser ce widget</string>
+    <string name="widget_editor_style">Style</string>
+    <string name="widget_theme_dynamic">Material You</string>
+    <string name="widget_theme_classic">Sombre classique</string>
+    <string name="widget_theme_light">Clair classique</string>
+    <string name="widget_theme_custom">Couleur personnalis&#233;e</string>
+    <string name="widget_theme_transparent">Transparent</string>
+    <string name="widget_theme_cover">Pochette du titre</string>
+    <string name="widget_show_art">Afficher la pochette</string>
+    <string name="widget_show_controls">Afficher les commandes</string>
+    <string name="widget_save">Enregistrer</string>
+    <string name="widget_accent">Couleur d&#8217;accentuation</string>
+    <string name="widget_red">Rouge</string>
+    <string name="widget_green">Vert</string>
+    <string name="widget_blue">Bleu</string>
+</resources>
