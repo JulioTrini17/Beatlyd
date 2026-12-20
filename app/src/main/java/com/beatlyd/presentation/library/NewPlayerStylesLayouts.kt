@@ -1,11 +1,5 @@
 package com.beatlyd.presentation.library
 
-import android.content.Context
-import android.media.AudioDeviceCallback
-import android.media.AudioDeviceInfo
-import android.media.AudioManager
-import android.os.Handler
-import android.os.Looper
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.LinearEasing
@@ -60,12 +54,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text as MaterialText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -217,7 +209,6 @@ internal fun SpotifyCanvasLayout(
                     )
                     SpotifyTransportRow(state = state, actions = actions, accent = accent, ink = ink)
                     if (state.showVolumeSlider) SystemVolumeSlider(accent = ink, contentColor = ink)
-                    SpotifyOutputQueueRow(actions = actions, ink = ink)
                     SpotifyLyricsQuickCard(state, ink, onToggleLyrics)
                 }
             }
@@ -227,7 +218,7 @@ internal fun SpotifyCanvasLayout(
                     .fillMaxSize()
                     .statusBarsPadding()
                     .padding(horizontal = 24.dp)
-                    .offset(y = (-8).dp),
+                    .offset(y = (-16).dp),
             ) {
                 SpotifyHeader(state = state, actions = actions, ink = ink)
                 Spacer(Modifier.height(12.dp))
@@ -279,7 +270,6 @@ internal fun SpotifyCanvasLayout(
                 )
                 SpotifyTransportRow(state = state, actions = actions, accent = accent, ink = ink)
                 if (state.showVolumeSlider) SystemVolumeSlider(accent = ink, contentColor = ink)
-                SpotifyOutputQueueRow(actions = actions, ink = ink)
                 SpotifyLyricsQuickCard(state, ink, onToggleLyrics)
                 Spacer(Modifier.navigationBarsPadding())
             }
@@ -449,74 +439,6 @@ private fun SpotifyTransportRow(
             }
         }
     }
-}
-
-@Composable
-private fun SpotifyOutputQueueRow(actions: NowPlayingActions, ink: Color) {
-    val outputName = rememberAudioOutputName()
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .animateContentSize(tween(180))
-            .padding(vertical = 1.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(Modifier.clickable(onClick = actions.onOpenCast).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                Icons.Outlined.Cast,
-                contentDescription = "Salida de audio",
-                tint = ink.copy(alpha = 0.75f),
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(outputName, color = ink.copy(alpha = .78f), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Row(Modifier.clickable(onClick = actions.onOpenQueue).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                Icons.AutoMirrored.Outlined.QueueMusic,
-                contentDescription = "Cola",
-                tint = ink.copy(alpha = 0.75f),
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text("Cola de reproducción", color = ink.copy(alpha = .78f), style = MaterialTheme.typography.labelSmall, maxLines = 1)
-        }
-    }
-}
-
-@Composable
-private fun rememberAudioOutputName(): String {
-    val context = LocalContext.current
-    val audioManager = remember(context) { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
-    var outputName by remember { mutableStateOf("Este dispositivo") }
-    DisposableEffect(audioManager) {
-        fun refresh() {
-            val outputs = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            val preferred = outputs.firstOrNull { device ->
-                device.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
-                    device.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-                    device.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
-                    device.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
-                    device.type == AudioDeviceInfo.TYPE_REMOTE_SUBMIX
-            }
-            outputName = when (preferred?.type) {
-                AudioDeviceInfo.TYPE_REMOTE_SUBMIX -> "Chromecast"
-                AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
-                AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET ->
-                    preferred.productName.toString().takeIf(String::isNotBlank) ?: "Dispositivo conectado"
-                else -> "Este dispositivo"
-            }
-        }
-        val callback = object : AudioDeviceCallback() {
-            override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) = refresh()
-            override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) = refresh()
-        }
-        refresh()
-        audioManager.registerAudioDeviceCallback(callback, Handler(Looper.getMainLooper()))
-        onDispose { audioManager.unregisterAudioDeviceCallback(callback) }
-    }
-    return outputName
 }
 
 // ---------------------------------------------------------------------------

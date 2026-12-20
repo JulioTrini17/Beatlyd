@@ -3,6 +3,7 @@ package com.beatlyd.presentation.library
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -31,6 +32,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -283,6 +288,7 @@ internal fun MaterialYouNowPlayingLayout(
                         actions = actions,
                         primaryInk = foregroundInk,
                         secondaryInk = secondaryInk,
+                        showCollapseButton = false,
                     )
                     if (!canvasActive) {
                         Box(
@@ -382,15 +388,14 @@ internal fun MaterialYouNowPlayingLayout(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(scrollState)
-                    .statusBarsPadding()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 22.dp),
+                    .statusBarsPadding(),
             ) {
                 // First viewport holds the full Now Playing controls cleanly; scrolling down reveals
                 // the full Material You Accompanist Lyrics preview card right below.
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = 22.dp)
                         .heightIn(min = (viewportHeight - 128.dp).coerceAtLeast(500.dp)),
                     verticalArrangement = Arrangement.SpaceBetween,
                 ) {
@@ -399,6 +404,7 @@ internal fun MaterialYouNowPlayingLayout(
                         actions = actions,
                         primaryInk = foregroundInk,
                         secondaryInk = secondaryInk,
+                        showCollapseButton = false,
                     )
 
                     if (canvasActive) {
@@ -427,6 +433,7 @@ internal fun MaterialYouNowPlayingLayout(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .offset(y = (-18).dp)
                                 .padding(vertical = 6.dp),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -508,7 +515,7 @@ internal fun MaterialYouNowPlayingLayout(
                     onFindLyrics = actions.onFindLyrics,
                     onEditLyrics = actions.onEditLyrics,
                     lyricsAlignment = state.lyricsAlignment,
-                    modifier = Modifier.padding(bottom = 24.dp),
+                    modifier = Modifier.padding(start = 22.dp, end = 22.dp, bottom = 24.dp),
                 )
             }
         }
@@ -521,6 +528,7 @@ private fun NowPlayingHeader(
     actions: NowPlayingActions,
     primaryInk: Color,
     secondaryInk: Color,
+    showCollapseButton: Boolean = true,
 ) {
     val originLabel = state.sourceLabel.ifBlank {
         if (state.album.isNotBlank()) "REPRODUCIENDO DESDE ÁLBUM" else "REPRODUCIENDO DESDE BIBLIOTECA"
@@ -535,14 +543,9 @@ private fun NowPlayingHeader(
             .padding(top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = actions.onBack) {
-            Icon(
-                imageVector = Icons.Outlined.KeyboardArrowDown,
-                contentDescription = "Colapsar reproductor",
-                tint = primaryInk,
-                modifier = Modifier.size(28.dp),
-            )
-        }
+        if (showCollapseButton) IconButton(onClick = actions.onBack) {
+            Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "Colapsar reproductor", tint = primaryInk, modifier = Modifier.size(28.dp))
+        } else Spacer(Modifier.size(48.dp))
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -669,7 +672,10 @@ private fun MaterialYouProgressSection(
     isPlaying: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    WavyProgressSlider(positionMs, durationMs, isPlaying, onSeek, activeColor, inactiveTrackColor, modifier.fillMaxWidth(), showTimes = true)
+    WavyProgressSlider(
+        positionMs, durationMs, isPlaying, onSeek, activeColor, inactiveTrackColor,
+        modifier.fillMaxWidth(), showTimes = true, trackThickness = 2.dp, draggingThickness = 2.dp,
+    )
 }
 
 @Composable
@@ -682,21 +688,22 @@ private fun MaterialYouBottomDock(
     container: Color,
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         color = container.copy(alpha = .92f),
         shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)) {
+        Column(Modifier.fillMaxWidth()) {
             if (state.showVolumeSlider) {
-                SystemVolumeSlider(accent = accent, contentColor = ink, modifier = Modifier.height(42.dp))
+                SystemVolumeSlider(accent = accent, contentColor = ink, modifier = Modifier.padding(horizontal = 18.dp).height(34.dp))
             }
-            Row(Modifier.fillMaxWidth().height(54.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onToggleLyrics) { Icon(Icons.AutoMirrored.Outlined.QueueMusic, "Letras", tint = ink) }
-                IconButton(onClick = actions.onToggleShuffle) { Icon(Icons.Outlined.Shuffle, "Aleatorio", tint = if (state.shuffleEnabled) accent else ink.copy(alpha = .72f)) }
-                IconButton(onClick = actions.onOpenSleepTimer) { Icon(Icons.Outlined.Timer, "Temporizador", tint = ink) }
-                IconButton(onClick = actions.onCycleRepeat) { Icon(if (state.repeatMode == RepeatMode.ONE) Icons.Outlined.RepeatOne else Icons.Outlined.Repeat, "Repetir", tint = if (state.repeatMode != RepeatMode.OFF) accent else ink.copy(alpha = .72f)) }
-                IconButton(onClick = actions.onMore) { Icon(Icons.Outlined.MoreVert, "Más opciones", tint = ink) }
+            Row(Modifier.fillMaxWidth().height(68.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onToggleLyrics, modifier = Modifier.weight(1f).height(56.dp)) { Icon(Icons.AutoMirrored.Outlined.QueueMusic, "Letras", tint = ink, modifier = Modifier.size(26.dp)) }
+                IconButton(onClick = actions.onToggleShuffle, modifier = Modifier.weight(1f).height(56.dp)) { Icon(Icons.Outlined.Shuffle, "Aleatorio", tint = if (state.shuffleEnabled) accent else ink.copy(alpha = .72f), modifier = Modifier.size(26.dp)) }
+                IconButton(onClick = actions.onOpenSleepTimer, modifier = Modifier.weight(1f).height(56.dp)) { Icon(Icons.Outlined.Timer, "Temporizador", tint = ink, modifier = Modifier.size(26.dp)) }
+                IconButton(onClick = actions.onCycleRepeat, modifier = Modifier.weight(1f).height(56.dp)) { Icon(if (state.repeatMode == RepeatMode.ONE) Icons.Outlined.RepeatOne else Icons.Outlined.Repeat, "Repetir", tint = if (state.repeatMode != RepeatMode.OFF) accent else ink.copy(alpha = .72f), modifier = Modifier.size(26.dp)) }
+                IconButton(onClick = actions.onMore, modifier = Modifier.weight(1f).height(56.dp)) { Icon(Icons.Outlined.MoreVert, "Más opciones", tint = ink, modifier = Modifier.size(26.dp)) }
             }
+            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
     }
 }
@@ -712,52 +719,36 @@ private fun MaterialYouTransportRow(
     playContentColor: Color,
     showLightBorder: Boolean,
 ) {
+    val playCorner by animateDpAsState(
+        targetValue = if (state.isPlaying) 24.dp else 39.dp,
+        animationSpec = spring(dampingRatio = 0.82f, stiffness = 420f),
+        label = "materialYouPlayShape",
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Shuffle with Material You active indicator dot
-        Box(contentAlignment = Alignment.BottomCenter) {
-            IconButton(onClick = actions.onToggleShuffle, modifier = if (showLightBorder) Modifier.border(1.dp, secondaryInk.copy(alpha = .30f), CircleShape) else Modifier) {
-                Icon(
-                    imageVector = Icons.Outlined.Shuffle,
-                    contentDescription = "Aleatorio",
-                    tint = if (state.shuffleEnabled) activeAccent else secondaryInk,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-            if (state.shuffleEnabled) {
-                Box(
-                    Modifier
-                        .padding(bottom = 4.dp)
-                        .size(4.dp)
-                        .clip(CircleShape)
-                        .background(activeAccent),
-                )
-            }
-        }
-
-        SkipGestureButton(enabled = state.hasPrevious, onClick = actions.onPrevious, onLongClick = { actions.onSeek((state.positionMs - 8_000L).coerceAtLeast(0L)) }, modifier = if (showLightBorder) Modifier.size(48.dp).border(1.dp, secondaryInk.copy(alpha = .30f), CircleShape) else Modifier) {
+        SkipGestureButton(enabled = state.hasPrevious, onClick = actions.onPrevious, onLongClick = { actions.onSeek((state.positionMs - 8_000L).coerceAtLeast(0L)) }, modifier = Modifier.size(56.dp).clip(CircleShape).background(secondaryInk.copy(alpha = .14f))) {
             Icon(
                 imageVector = Icons.Outlined.SkipPrevious,
                 contentDescription = "Anterior",
                 tint = if (state.hasPrevious) primaryInk else secondaryInk.copy(alpha = 0.45f),
-                modifier = Modifier.size(38.dp),
+                modifier = Modifier.size(34.dp),
             )
         }
 
         // Prominent circular Play/Pause button using Material You Primary
         Surface(
-            shape = CircleShape,
+            shape = RoundedCornerShape(playCorner),
             color = playContainerColor,
             contentColor = playContentColor,
             shadowElevation = 6.dp,
             modifier = Modifier
-                .size(66.dp)
-                .clip(CircleShape)
+                .size(78.dp)
+                .clip(RoundedCornerShape(playCorner))
                 .clickable(onClick = actions.onToggle),
         ) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
@@ -770,41 +761,21 @@ private fun MaterialYouTransportRow(
                         imageVector = if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                         contentDescription = if (playing) "Pausar" else "Reproducir",
                         tint = playContentColor,
-                        modifier = Modifier.size(34.dp),
+                        modifier = Modifier.size(42.dp),
                     )
                 }
             }
         }
 
-        SkipGestureButton(enabled = state.hasNext, onClick = actions.onNext, onLongClick = { actions.onSeek((state.positionMs + 8_000L).coerceAtMost(state.durationMs)) }, modifier = if (showLightBorder) Modifier.size(48.dp).border(1.dp, secondaryInk.copy(alpha = .30f), CircleShape) else Modifier) {
+        SkipGestureButton(enabled = state.hasNext, onClick = actions.onNext, onLongClick = { actions.onSeek((state.positionMs + 8_000L).coerceAtMost(state.durationMs)) }, modifier = Modifier.size(56.dp).clip(CircleShape).background(secondaryInk.copy(alpha = .14f))) {
             Icon(
                 imageVector = Icons.Outlined.SkipNext,
                 contentDescription = "Siguiente",
                 tint = if (state.hasNext) primaryInk else secondaryInk.copy(alpha = 0.45f),
-                modifier = Modifier.size(38.dp),
+                modifier = Modifier.size(34.dp),
             )
         }
 
-        // Repeat with Material You active indicator dot
-        Box(contentAlignment = Alignment.BottomCenter) {
-            IconButton(onClick = actions.onCycleRepeat, modifier = if (showLightBorder) Modifier.border(1.dp, secondaryInk.copy(alpha = .30f), CircleShape) else Modifier) {
-                Icon(
-                    imageVector = if (state.repeatMode == RepeatMode.ONE) Icons.Outlined.RepeatOne else Icons.Outlined.Repeat,
-                    contentDescription = "Repetir",
-                    tint = if (state.repeatMode != RepeatMode.OFF) activeAccent else secondaryInk,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-            if (state.repeatMode != RepeatMode.OFF) {
-                Box(
-                    Modifier
-                        .padding(bottom = 4.dp)
-                        .size(4.dp)
-                        .clip(CircleShape)
-                        .background(activeAccent),
-                )
-            }
-        }
     }
 }
 

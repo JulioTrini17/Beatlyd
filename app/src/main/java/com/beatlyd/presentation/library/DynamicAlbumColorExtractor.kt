@@ -59,9 +59,8 @@ object DynamicAlbumColorExtractor {
             cache[cacheKey] = AlbumPalette.Fallback
             return AlbumPalette.Fallback
         }
-        val dominant = palette.dominantSwatch?.let { Color(it.rgb) }
-            ?: palette.vibrantSwatch?.let { Color(it.rgb) }
-            ?: AlbumPalette.Fallback.dominantDark
+        val dominant = (palette.darkVibrantSwatch ?: palette.vibrantSwatch ?: palette.dominantSwatch)
+            ?.let { Color(it.rgb) } ?: AlbumPalette.Fallback.dominantDark
         val swatches = palette.swatches
         val vibrant = swatches.maxByOrNull { swatch ->
             val hsl = swatch.hsl
@@ -93,8 +92,8 @@ object DynamicAlbumColorExtractor {
         return withContext(Dispatchers.Default) {
             runCatching {
                 Palette.from(bitmap)
-                    .maximumColorCount(32)
-                    .resizeBitmapArea(24_000)
+                    .maximumColorCount(64)
+                    .resizeBitmapArea(48_000)
                     .clearFilters()
                     .generate()
             }.getOrNull()

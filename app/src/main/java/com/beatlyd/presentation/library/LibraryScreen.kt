@@ -5064,38 +5064,50 @@ private fun GenresScreen(viewModel: LibraryViewModel, onPlay: (List<Song>, Song)
         val currentGenre = selectedGenre
         if (currentGenre == null) {
             val playRelease = LocalReleasePlayback.current
-            BrowseControls(genreSort, genreAscending, listOf("Nombre", "Número de canciones"), "GÉNEROS",
-                onSort = { genreSort = it; genrePreferences.edit().putInt("genres_sort", it).apply() },
-                onAscending = { genreAscending = it; genrePreferences.edit().putBoolean("genres_ascending", it).apply() },
-                onShuffle = { genres.randomOrNull()?.let { genre -> viewModel.playSongsForGenre(genre.genreDisplay) { playRelease(it.shuffled()) } } },
-                grid = genreGrid, onGrid = { genreGrid = !genreGrid; genrePreferences.edit().putBoolean("genres_grid", genreGrid).apply() })
-            when {
-                loadingGenres -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { BeatlydLoadingIndicator() }
-                genres.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { Text("No hay géneros en la biblioteca", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                else -> Box(Modifier.weight(1f).fillMaxWidth()) {
-                    if (genreGrid) LazyVerticalGrid(state = genreGridState, columns = GridCells.Fixed(2), modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        gridItems(alphabeticalGenres, key = { it.genreDisplay }) { genre ->
-                            Surface(onClick = { selectedGenre = genre }, shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
-                                Column(Modifier.fillMaxWidth().height(120.dp).padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                                    Icon(Icons.Outlined.Equalizer, null)
-                                    Text(genre.genreDisplay, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                    Text("${genre.songCount} canciones", style = MaterialTheme.typography.bodySmall)
+            val onShuffleGenres: () -> Unit = { genres.randomOrNull()?.let { genre -> viewModel.playSongsForGenre(genre.genreDisplay) { playRelease(it.shuffled()) } } }
+            val onGenreSort: (Int) -> Unit = { genreSort = it; genrePreferences.edit().putInt("genres_sort", it).apply() }
+            val onGenreAscending: (Boolean) -> Unit = { genreAscending = it; genrePreferences.edit().putBoolean("genres_ascending", it).apply() }
+            val onGenreGrid: () -> Unit = { genreGrid = !genreGrid; genrePreferences.edit().putBoolean("genres_grid", genreGrid).apply() }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (genreGrid) {
+                    LazyVerticalGrid(state = genreGridState, columns = GridCells.Fixed(2), modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }, key = "genre-browse-controls") {
+                            BrowseControls(genreSort, genreAscending, listOf("Nombre", "Número de canciones"), "GÉNEROS", onGenreSort, onGenreAscending, onShuffleGenres, genreGrid, onGenreGrid)
+                        }
+                        when {
+                            loadingGenres -> item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) { Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) { BeatlydLoadingIndicator() } }
+                            genres.isEmpty() -> item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) { Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) { Text("No hay géneros en la biblioteca", color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+                            else -> gridItems(alphabeticalGenres, key = { it.genreDisplay }) { genre ->
+                                Surface(onClick = { selectedGenre = genre }, shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                                    Column(Modifier.fillMaxWidth().height(120.dp).padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                                        Icon(Icons.Outlined.Equalizer, null)
+                                        Text(genre.genreDisplay, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        Text("${genre.songCount} canciones", style = MaterialTheme.typography.bodySmall)
+                                    }
                                 }
                             }
                         }
-                    } else LazyColumn(state = genreListState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(alphabeticalGenres, key = { "genre-${it.genreDisplay}" }) { genre ->
-                            GenreBrowseCard(genre, viewModel, onClick = { selectedGenre = genre })
+                    }
+                } else {
+                    LazyColumn(state = genreListState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        item(key = "genre-browse-controls") {
+                            BrowseControls(genreSort, genreAscending, listOf("Nombre", "Número de canciones"), "GÉNEROS", onGenreSort, onGenreAscending, onShuffleGenres, genreGrid, onGenreGrid)
+                        }
+                        when {
+                            loadingGenres -> item { Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) { BeatlydLoadingIndicator() } }
+                            genres.isEmpty() -> item { Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) { Text("No hay géneros en la biblioteca", color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+                            else -> items(alphabeticalGenres, key = { "genre-${it.genreDisplay}" }) { genre -> GenreBrowseCard(genre, viewModel, onClick = { selectedGenre = genre }) }
                         }
                     }
-                    if (!genreGrid && genreSort == 0 && genreAscending) {
-                    val current = alphabeticalGenres.getOrNull(genreListState.firstVisibleItemIndex)?.genreDisplay?.firstOrNull()?.uppercaseChar()?.let { if (it in 'A'..'Z') it else '#' }
-                    AlphabetIndexRail(genreListState.isScrollInProgress, { letter ->
-                        genreScope.launch {
-                        val target = if (letter == '#') alphabeticalGenres.indexOfFirst { it.genreDisplay.firstOrNull()?.isLetterOrDigit() != true }.coerceAtLeast(0) else alphabeticalGenres.indexOfFirst { it.genreDisplay.firstOrNull()?.uppercaseChar()?.let { ch -> ch >= letter } == true }.coerceAtLeast(0)
-                            genreListState.scrollToItem(target)
-                        }
-                    }, Modifier.align(Alignment.CenterEnd), current)
+                    if (genreSort == 0 && genreAscending && alphabeticalGenres.isNotEmpty()) {
+                        val visibleGenreIndex = (genreListState.firstVisibleItemIndex - 1).coerceAtLeast(0)
+                        val current = alphabeticalGenres.getOrNull(visibleGenreIndex)?.genreDisplay?.firstOrNull()?.uppercaseChar()?.let { if (it in 'A'..'Z') it else '#' }
+                        AlphabetIndexRail(genreListState.isScrollInProgress, { letter ->
+                            genreScope.launch {
+                                val target = if (letter == '#') alphabeticalGenres.indexOfFirst { it.genreDisplay.firstOrNull()?.isLetterOrDigit() != true }.coerceAtLeast(0) else alphabeticalGenres.indexOfFirst { it.genreDisplay.firstOrNull()?.uppercaseChar()?.let { ch -> ch >= letter } == true }.coerceAtLeast(0)
+                                genreListState.scrollToItem(target + 1)
+                            }
+                        }, Modifier.align(Alignment.CenterEnd), current)
                     }
                 }
             }

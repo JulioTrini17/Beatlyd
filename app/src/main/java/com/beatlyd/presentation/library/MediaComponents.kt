@@ -451,6 +451,8 @@ fun WavyProgressSlider(
     modifier: Modifier = Modifier,
     showTimes: Boolean = true,
     glowThumb: Color? = null,
+    trackThickness: Dp = 3.dp,
+    draggingThickness: Dp = 5.dp,
 ) {
     val duration = durationMs.coerceAtLeast(1L)
     val drag = remember { DragSafeProgressState(positionMs) }
@@ -490,7 +492,7 @@ fun WavyProgressSlider(
                 },
         ) {
             val centerY = size.height / 2f
-            val barHeight = (if (drag.isDragging) 5.dp else 3.dp).toPx()
+            val barHeight = (if (drag.isDragging) draggingThickness else trackThickness).toPx()
             val endX = size.width * progress
 
             // Remaining (straight)
@@ -649,19 +651,29 @@ fun SystemVolumeSlider(
                 }
                 .padding(5.dp),
         )
-        Slider(
-            value = volume.toFloat(),
-            onValueChange = { value ->
-                audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, value.roundToInt().coerceIn(0, maxVolume), 0)
-            },
-            valueRange = 0f..maxVolume.toFloat(),
-            modifier = Modifier.weight(1f),
-            colors = SliderDefaults.colors(
-                thumbColor = accent,
-                activeTrackColor = accent,
-                inactiveTrackColor = contentColor.copy(alpha = 0.25f),
-            ),
-        )
+        Box(Modifier.weight(1f).height(32.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxWidth().height(32.dp)) {
+                val centerY = size.height / 2f
+                val endX = size.width * (volume.toFloat() / maxVolume).coerceIn(0f, 1f)
+                drawLine(contentColor.copy(alpha = .25f), Offset(0f, centerY), Offset(size.width, centerY), 2.dp.toPx(), StrokeCap.Round)
+                if (endX > 0f) drawLine(accent, Offset(0f, centerY), Offset(endX, centerY), 2.dp.toPx(), StrokeCap.Round)
+            }
+            Slider(
+                value = volume.toFloat(),
+                onValueChange = { value ->
+                    audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, value.roundToInt().coerceIn(0, maxVolume), 0)
+                },
+                valueRange = 0f..maxVolume.toFloat(),
+                modifier = Modifier.fillMaxWidth(),
+                colors = SliderDefaults.colors(
+                    thumbColor = accent,
+                    activeTrackColor = Color.Transparent,
+                    inactiveTrackColor = Color.Transparent,
+                    activeTickColor = Color.Transparent,
+                    inactiveTickColor = Color.Transparent,
+                ),
+            )
+        }
         Icon(
             Icons.AutoMirrored.Outlined.VolumeUp,
             contentDescription = "Subir volumen",

@@ -31,8 +31,8 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
-        versionCode = 55
-        versionName = "1.0.0"
+        versionCode = 56
+        versionName = "1.0.1"
     }
 
     buildFeatures { compose = true; buildConfig = true }

@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## [1.0.1] — Ajustes del reproductor y navegación
+
+- Material You: dock inferior de mayor tamaño que se extiende detrás del área de navegación, controles principales más grandes, botón de reproducción que cambia de forma al reproducir o pausar y barra de progreso más delgada.
+- Spotify: eliminación de la fila inferior redundante y elevación ligera del contenido de reproducción.
+- Géneros: controles de orden, aleatorio y cuadrícula/lista ahora se desplazan junto con el contenido.
+- Colores: extracción más detallada de la paleta de portada, con mayor presencia de tonos vivos y oscuros.
+
 ## [1.0.0] — Primera versión estable
 
 Primera versión pública de Beatlyd para Android.
