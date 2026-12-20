@@ -14,15 +14,17 @@ Compila con `./gradlew.bat :app:assembleDebug` o `./gradlew.bat :app:assembleRel
 2. Añade notas de versión al principio de `CHANGELOG.md`.
 3. Actualiza el historial visible en Acerca de si corresponde.
 4. Revisa y confirma los cambios en Git.
-5. En VS Code ejecuta **Beatlyd: Crear borrador de release** y escribe la etiqueta estable (por ejemplo `v1.0.1`). El script compila el APK y crea un borrador privado con `app-release.apk` adjunto.
+5. En VS Code ejecuta **Beatlyd: Crear borrador de release** y escribe la etiqueta estable (por ejemplo `v1.0.1`). El script compila, crea y sube una etiqueta Git aprobada; GitHub Actions compila el APK firmado y crea un borrador privado.
 6. Revisa el borrador en GitHub. Cuando esté listo, ejecuta **Beatlyd: Publicar release aprobado**, escribe la misma etiqueta y confirma la publicación.
 
 Las tareas no se ejecutan solas y no publican nada al abrir el proyecto. La publicación requiere invocar la tarea y confirmar la etiqueta.
 
 ## Firma de APK
 
-Android solo permite actualizar una instalación si las versiones están firmadas con el mismo certificado. La configuración actual del proyecto usa la firma `debug` para compilar la variante `release`; conserva el mismo almacén de claves local entre versiones y no lo subas al repositorio. Para distribuir Beatlyd públicamente, configura una clave de lanzamiento privada, guárdala en un lugar seguro y usa siempre esa misma clave. Si se pierde o cambia, los usuarios no podrán instalar actualizaciones sobre la aplicación existente.
+Android solo permite actualizar una instalación si las versiones están firmadas con el mismo certificado. El almacén privado local se guarda en `.signing/beatlyd-release.p12` y sus credenciales en `keystore.properties`; ambos están ignorados por Git. Conserva una copia segura fuera de este equipo. Si se pierde o cambia, los usuarios no podrán instalar actualizaciones sobre la aplicación existente.
+
+Para que GitHub Actions firme los APK, instala e inicia sesión en GitHub CLI (`gh auth login`) y ejecuta una vez la tarea **Beatlyd: Configurar firma de GitHub Actions**. Esta guarda el almacén y sus credenciales como secretos del repo sin mostrarlos en la terminal. No publiques el almacén ni los valores de contraseña.
 
 ## Proceso GitHub
 
-El borrador se crea desde el equipo de desarrollo con GitHub CLI para adjuntar el APK que acaba de compilarse localmente. Esto evita publicar un APK de CI firmado con una clave efímera. GitHub Actions compila la variante debug en cambios y pull requests como verificación; no crea ni publica releases.
+La verificación de rama compila debug. Al subir una etiqueta `vX.Y.Z` aprobada desde VS Code, el workflow `android-release.yml` compila el APK con la clave privada de Actions, crea un GitHub Release en borrador y adjunta `app-release.apk`. Revisa el borrador antes de publicarlo con la tarea **Beatlyd: Publicar release aprobado**.

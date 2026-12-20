@@ -10,6 +10,13 @@
   ],
   "tasks": [
     {
+      "label": "Beatlyd: Configurar firma de GitHub Actions",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}\\scripts\\configure-github-signing.ps1"],
+      "problemMatcher": []
+    },
+    {
       "label": "Beatlyd: Crear borrador de release",
       "type": "shell",
       "command": "powershell.exe",

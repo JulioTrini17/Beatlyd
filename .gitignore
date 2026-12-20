@@ -21,6 +21,7 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+.signing/
 lastfm_api_key.txt
 *.properties.local
 

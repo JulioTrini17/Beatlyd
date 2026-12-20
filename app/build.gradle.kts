@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.chaquo.python")
     alias(libs.plugins.android.application)
@@ -5,6 +7,20 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
+
+val releaseSigningProperties = Properties().apply {
+    rootProject.file("keystore.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+}
+fun releaseSigningValue(property: String, environment: String): String? =
+    System.getenv(environment)?.takeIf(String::isNotBlank)
+        ?: releaseSigningProperties.getProperty(property)?.takeIf(String::isNotBlank)
+
+val releaseStorePath = releaseSigningValue("storeFile", "BEATLYD_KEYSTORE_PATH")
+val releaseStorePassword = releaseSigningValue("storePassword", "BEATLYD_KEYSTORE_PASSWORD")
+val releaseKeyAlias = releaseSigningValue("keyAlias", "BEATLYD_KEY_ALIAS")
+val releaseKeyPassword = releaseSigningValue("keyPassword", "BEATLYD_KEY_PASSWORD")
+val hasReleaseSigning = releaseStorePath != null && rootProject.file(releaseStorePath).isFile &&
+    releaseStorePassword != null && releaseKeyAlias != null && releaseKeyPassword != null
 
 android {
     namespace = "com.beatlyd"
@@ -25,13 +41,23 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     ksp { arg("room.schemaLocation", "$projectDir/schemas") }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseStorePath!!)
+                storePassword = releaseStorePassword!!
+                keyAlias = releaseKeyAlias!!
+                keyPassword = releaseKeyPassword!!
+            }
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Sign with debug for public test builds; replace with a real keystore for store release.
-            signingConfig = signingConfigs.getByName("debug")
+            // Keep a local debug fallback for contributors; release CI requires the durable key secrets.
+            signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
 }
