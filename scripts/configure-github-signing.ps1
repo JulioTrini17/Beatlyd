@@ -3,8 +3,17 @@ $repo = 'JulioTrini17/Beatlyd'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $repoRoot
 
-if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'Instala GitHub CLI (gh) para configurar los secretos del repositorio.' }
-gh auth status | Out-Null
+$ghCommand = Get-Command gh.exe, gh -ErrorAction SilentlyContinue | Select-Object -First 1
+$ghPath = if ($ghCommand) { $ghCommand.Source } else { $null }
+if (-not $ghPath) {
+    $ghCandidates = @(
+        (Join-Path $env:ProgramFiles 'GitHub CLI\gh.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\gh.exe')
+    )
+    $ghPath = $ghCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+}
+if (-not $ghPath) { throw 'No encuentro gh.exe. Reinicia VS Code o instala GitHub CLI para configurar los secretos.' }
+& $ghPath auth status | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Inicia sesión con gh auth login y vuelve a ejecutar esta tarea.' }
 
 $propertiesPath = Join-Path $repoRoot 'keystore.properties'
@@ -25,7 +34,7 @@ $confirmation = Read-Host "Escribe CONFIGURAR FIRMA $repo para guardar la clave 
 if ($confirmation -cne "CONFIGURAR FIRMA $repo") { Write-Host 'Cancelado; no se cambió ningún secreto.'; exit 0 }
 
 foreach ($name in $values.Keys) {
-    $start = [Diagnostics.ProcessStartInfo]::new('gh', "secret set $name --repo $repo")
+    $start = [Diagnostics.ProcessStartInfo]::new($ghPath, "secret set $name --repo $repo")
     $start.UseShellExecute = $false
     $start.RedirectStandardInput = $true
     $start.RedirectStandardOutput = $true
